@@ -6,7 +6,7 @@ Vertikale Reels aus einem Podcast (Audio oder Video), direkt im Browser. Eine ei
 
 **[App öffnen →](https://decupaj.chiuta.ro/)**
 
-_Version: 15.1.3 · Zuletzt aktualisiert: 2026-11-20_
+_Version: 15.1.4 · Zuletzt aktualisiert: 2026-11-30_
 
 ## Funktionen
 

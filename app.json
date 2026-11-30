@@ -2,8 +2,8 @@
   "schema": 1,
   "slug": "decupaj",
   "name": "DECUPAJ — reels din podcast",
-  "version": "15.1.3",
-  "updated": "2026-11-22",
+  "version": "15.1.4",
+  "updated": "2026-11-30",
   "description": "",
   "egress": [
     {
@@ -94,8 +94,8 @@
     "decupaj.lang",
     "lang"
   ],
-  "sizeBytes": 648587,
-  "sha256": "d92a4d54089cb69a2c4a923fd0432b20fa14d8b96f9d70e92efb42e2cdaa3672",
+  "sizeBytes": 670467,
+  "sha256": "3d66f1727c747b717cf24c7fce0a8ffb91ab8f5df77567c5a77d56c3336a6aaf",
   "csp": {
     "present": true,
     "directives": {
@@ -140,7 +140,7 @@
     ]
   },
   "kit": {
-    "version": "1.8.1",
+    "version": "1.8.2",
     "modules": [
       "core",
       "store",
