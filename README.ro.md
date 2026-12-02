@@ -82,4 +82,4 @@ Dacă îți e de folos, poți [să-mi oferi o cafea](https://buymeacoffee.com/ec
 
 ## Licență și componente terțe
 
-Cod: [MIT](LICENSE). Aplicația folosește, încărcate la rulare și nepachetate în fișier: Transformers.js (Apache-2.0) și modelele Whisper ale OpenAI (MIT). Fiecare își păstrează licența proprie.
+Cod: [Apache-2.0](LICENSE). Aplicația folosește, încărcate la rulare și nepachetate în fișier: Transformers.js (Apache-2.0) și modelele Whisper ale OpenAI (Apache-2.0). Fiecare își păstrează licența proprie.
