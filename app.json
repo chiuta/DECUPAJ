@@ -2,9 +2,9 @@
   "schema": 1,
   "slug": "decupaj",
   "name": "DECUPAJ — reels din podcast",
-  "version": "15.1.4",
-  "updated": "2026-11-30",
-  "description": "",
+  "version": "15.1.5",
+  "updated": "2026-12-13",
+  "description": "DECUPAJ: reels verticale din podcast, cu subtitrări și transcriere locală. Offline, fără cont, fără încărcare pe server: totul rămâne în browser.",
   "egress": [
     {
       "host": "*.hf.co",
@@ -94,8 +94,8 @@
     "decupaj.lang",
     "lang"
   ],
-  "sizeBytes": 670467,
-  "sha256": "3d66f1727c747b717cf24c7fce0a8ffb91ab8f5df77567c5a77d56c3336a6aaf",
+  "sizeBytes": 673601,
+  "sha256": "3c2dc2d28be08e5ece28fd405714f9125d10513cccb9cfe46b8269a53aecf7df",
   "csp": {
     "present": true,
     "directives": {
@@ -116,6 +116,7 @@
     "export": true,
     "import": true,
     "i18n": [
+      "ro",
       "en",
       "fr",
       "it",
