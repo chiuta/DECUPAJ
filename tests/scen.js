@@ -3,7 +3,7 @@ const done=window.__done;
 // dialogul propriu de confirmare nu are cine să-l apese în teste: îl anulăm (ca vechiul confirm() închis automat)
 setInterval(()=>{const d=document.querySelector('[role=alertdialog]');if(d&&!window.__keepDlg){const b=d.querySelector('button');if(b)b.click()}},200);
 (async()=>{
- const COMMON=await (await fetch('/common.js')).text();eval(COMMON.replace(/\bconst /g,'var '));
+ /*@COMMON*/
  try{LANG='ro';applyLang()}catch(e){}
  const probe={ua:navigator.userAgent};
  try{probe.venc=(await VideoEncoder.isConfigSupported({codec:'avc1.64002A',width:1080,height:1920,bitrate:4e6,framerate:30})).supported}catch(e){probe.venc='ERR '+e.message}

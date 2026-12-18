@@ -94,14 +94,15 @@
     "decupaj.lang",
     "lang"
   ],
-  "sizeBytes": 706128,
-  "sha256": "0913686d1fa1a61b24b001e68391c73e89f43d547a1d7df140de06b95bdffa81",
+  "sizeBytes": 706243,
+  "sha256": "6d127bd44237a71101a35762cb6cd14c0bb8fdcdb8e263e0c4f302d57c5d64e1",
   "csp": {
     "present": true,
     "directives": {
       "object-src": "'none'",
       "base-uri": "'none'",
       "form-action": "'none'",
+      "script-src": "blob: 'wasm-unsafe-eval' sha256×5",
       "connect-src": "'self' blob: data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cas-bridge.xethub.hf.co https://tessdata.projectnaptha.com",
       "frame-src": "https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com",
       "img-src": "'self' data: blob:",
@@ -109,7 +110,7 @@
       "worker-src": "'self' blob: data:",
       "upgrade-insecure-requests": "''"
     },
-    "scriptInline": "nerestricționat",
+    "scriptInline": "hash",
     "connect": "'self' blob: data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cas-bridge.xethub.hf.co https://tessdata.projectnaptha.com"
   },
   "features": {
@@ -156,12 +157,6 @@
     ]
   },
   "selfSerializing": false,
-  "cspExceptions": [
-    {
-      "rule": "no-script-src",
-      "reason": "Scripturile de transcriere (Whisper) și playerele YouTube/Vimeo/Dailymotion se încarcă dinamic de la gazde externe; script-src nu poate fi restrâns fără a le bloca. Rețeaua rămâne limitată prin connect-src și frame-src."
-    }
-  ],
   "egressNote": "Offline pentru decupaj, subtitrări și export. Rețeaua se folosește doar la cerere: playerele de link (YouTube/Vimeo/Dailymotion) și descărcarea modelului Whisper de transcriere.",
   "quality": {
     "scores": {
