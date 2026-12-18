@@ -1,6 +1,20 @@
 {
-  "cspExceptions": [
-    {"rule": "no-script-src", "reason": "Scripturile de transcriere (Whisper) și playerele YouTube/Vimeo/Dailymotion se încarcă dinamic de la gazde externe; script-src nu poate fi restrâns fără a le bloca. Rețeaua rămâne limitată prin connect-src și frame-src."}
-  ],
-  "egressNote": "Offline pentru decupaj, subtitrări și export. Rețeaua se folosește doar la cerere: playerele de link (YouTube/Vimeo/Dailymotion) și descărcarea modelului Whisper de transcriere."
+ "cspExceptions": [
+  {
+   "rule": "no-script-src",
+   "reason": "Scripturile de transcriere (Whisper) și playerele YouTube/Vimeo/Dailymotion se încarcă dinamic de la gazde externe; script-src nu poate fi restrâns fără a le bloca. Rețeaua rămâne limitată prin connect-src și frame-src."
+  }
+ ],
+ "egressNote": "Offline pentru decupaj, subtitrări și export. Rețeaua se folosește doar la cerere: playerele de link (YouTube/Vimeo/Dailymotion) și descărcarea modelului Whisper de transcriere.",
+ "quality": {
+  "scores": {
+   "perf": 74,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100
+  },
+  "date": "2026-12-18",
+  "tool": "Lighthouse 12.8.2",
+  "note": "emulare mobil, rețea 4G încetinită, server local fără compresie"
+ }
 }

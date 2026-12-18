@@ -94,8 +94,8 @@
     "decupaj.lang",
     "lang"
   ],
-  "sizeBytes": 673601,
-  "sha256": "3c2dc2d28be08e5ece28fd405714f9125d10513cccb9cfe46b8269a53aecf7df",
+  "sizeBytes": 703192,
+  "sha256": "339f5bdb8f792525b7253de390feacea934b42fabedea2303d050f43db0d8e6a",
   "csp": {
     "present": true,
     "directives": {
@@ -137,11 +137,12 @@
       "a11y",
       "share",
       "label",
+      "quality",
       "bundle"
     ]
   },
   "kit": {
-    "version": "1.8.2",
+    "version": "1.8.3",
     "modules": [
       "core",
       "store",
@@ -150,6 +151,7 @@
       "a11y",
       "share",
       "label",
+      "quality",
       "bundle"
     ]
   },
@@ -160,5 +162,16 @@
       "reason": "Scripturile de transcriere (Whisper) și playerele YouTube/Vimeo/Dailymotion se încarcă dinamic de la gazde externe; script-src nu poate fi restrâns fără a le bloca. Rețeaua rămâne limitată prin connect-src și frame-src."
     }
   ],
-  "egressNote": "Offline pentru decupaj, subtitrări și export. Rețeaua se folosește doar la cerere: playerele de link (YouTube/Vimeo/Dailymotion) și descărcarea modelului Whisper de transcriere."
+  "egressNote": "Offline pentru decupaj, subtitrări și export. Rețeaua se folosește doar la cerere: playerele de link (YouTube/Vimeo/Dailymotion) și descărcarea modelului Whisper de transcriere.",
+  "quality": {
+    "scores": {
+      "perf": 74,
+      "a11y": 100,
+      "bp": 96,
+      "seo": 100
+    },
+    "date": "2026-12-18",
+    "tool": "Lighthouse 12.8.2",
+    "note": "emulare mobil, rețea 4G încetinită, server local fără compresie"
+  }
 }
