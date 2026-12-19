@@ -1,5 +1,6 @@
 /* Server static de test: aplicația la /, fixturi la /assets, biblioteci la /vendor, rezultate la POST /__report.
-   HTTP implicit; cu {https:true} (sau `node serve.js <port> --https`) servește prin TLS cu un certificat autosemnat generat la rulare (tls.js).
+   HTTP implicit; cu {https:true} (sau `node serve.js <port> --https`) servește prin TLS, cu un certificat semnat de o autoritate de test (tls.js):
+   citit din DECUPAJ_CERT_DIR dacă există (CI îl pregătește și îl instalează ca rădăcină de încredere înainte de browser), altfel generat efemer la pornire.
    De ce: CSP-ul aplicației are `upgrade-insecure-requests`, iar WebKit/Safari îl aplică și pentru http://127.0.0.1 (bug WebKit 250776; Chrome și Firefox exceptează loopback):
    pe origine http, sw.js, fetch() și reîncărcarea iframe-ului sunt rescrise la https://127.0.0.1:<port> și cad cu «Load failed». Pe origine https rescrierea nu mai are efect, iar CSP-ul rămâne cel real. */
 const http=require('http'),https=require('https'),fs=require('fs'),path=require('path');
@@ -20,6 +21,10 @@ function resolve(u){
   if(u.startsWith('/assets/'))return path.join(T,u);
   if(u.startsWith('/vendor/'))return path.join(T,'.vendor',u.slice(8));
   const n=u.slice(1);return ALLOW.has(n)?path.join(ROOT,n):null}
+function tlsPair(){
+  const d=process.env.DECUPAJ_CERT_DIR,f=n=>path.join(d||'',n);
+  if(d&&fs.existsSync(f('server.pem')))return{key:fs.readFileSync(f('server-key.pem'),'utf8'),cert:fs.readFileSync(f('server.pem'),'utf8'),caCert:fs.readFileSync(f('ca.pem'),'utf8')};
+  return require('./tls').pki()}
 function start(port,opts){
   const secure=!!(opts&&opts.https);
   const handle=(req,res)=>{
@@ -35,11 +40,11 @@ function start(port,opts){
     const rg=req.headers.range&&/bytes=(\d*)-(\d*)/.exec(req.headers.range);
     if(rg){const a=rg[1]?+rg[1]:0,b=rg[2]?Math.min(+rg[2],st.size-1):st.size-1;res.writeHead(206,{...h,'Content-Range':`bytes ${a}-${b}/${st.size}`,'Content-Length':b-a+1});fs.createReadStream(f,{start:a,end:b}).pipe(res);return}
     res.writeHead(200,{...h,'Content-Length':st.size});fs.createReadStream(f).pipe(res)};
-  const pair=secure?require('./tls').selfSigned():null;
-  const srv=secure?https.createServer(pair,handle):http.createServer(handle);
-  if(secure)srv.certPem=pair.cert;
+  const pair=secure?tlsPair():null;
+  const srv=secure?https.createServer({key:pair.key,cert:pair.cert},handle):http.createServer(handle);
+  if(secure)srv.caPem=pair.caCert;
   return new Promise(ok=>srv.listen(port,'0.0.0.0',()=>{srv.base=(secure?'https':'http')+'://127.0.0.1:'+srv.address().port+'/';ok(srv)}))}
 module.exports={start,scenSource};
-/* CLI: node serve.js [port] [--https [--cert fișier.pem]]  (--cert scrie certificatul public, ca să fie adăugat ca rădăcină de încredere, ex. în simulatorul iOS: ios-sim.sh) */
+/* CLI: node serve.js [port] [--https [--cert fișier.pem]]  (--cert scrie certificatul public al autorității de test, ca să fie adăugat ca rădăcină de încredere, ex. în simulatorul iOS: ios-sim.sh) */
 if(require.main===module){const a=process.argv.slice(2),secure=a.includes('--https'),ci=a.indexOf('--cert'),port=+a.find(x=>/^\d+$/.test(x))||8765;
-  start(port,{https:secure}).then(s=>{if(secure&&ci>=0&&a[ci+1])fs.writeFileSync(a[ci+1],s.certPem);console.log('server la '+(secure?'https':'http')+'://localhost:'+s.address().port+'/')})}
+  start(port,{https:secure}).then(s=>{if(secure&&ci>=0&&a[ci+1])fs.writeFileSync(a[ci+1],s.caPem);console.log('server la '+(secure?'https':'http')+'://localhost:'+s.address().port+'/')})}

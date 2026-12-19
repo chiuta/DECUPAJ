@@ -37,7 +37,7 @@ async function runScen(pg,phase){
       chk('axe: fără încălcări grave',!ax.some(v=>v.impact==='serious'||v.impact==='critical'),ax);
       chk('axe: fără alte încălcări',ax.length===0,ax,true)}catch(e){chk('axe',false,String(e),true)}
     // PWA
-    try{const sw=await pg.evaluate(async()=>{if(!('serviceWorker' in navigator))return 'lipsește API';try{const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j('timeout 15s'),15000))]);return 'activ:'+(r.active?r.active.state:'?')}catch(e){return String(e)}});
+    try{const sw=await pg.evaluate(async()=>{if(!('serviceWorker' in navigator))return 'lipsește API';try{const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j('timeout 15s'),15000))]);return 'activ:'+(r.active?r.active.state:'?')}catch(e){let st='';try{st=' | înregistrări (instalare/așteptare/activ): '+JSON.stringify((await navigator.serviceWorker.getRegistrations()).map(r=>[r.installing&&r.installing.state,r.waiting&&r.waiting.state,r.active&&r.active.state]))}catch(x){}return String(e)+st}});
       chk('service worker activ',/^activ/.test(sw),sw,!cfg.offline);
       if(cfg.offline){await ctx.setOffline(true);try{await pg.reload({timeout:15000});const t=await pg.title();chk('reîncărcare offline',t.length>0,t)}catch(e){chk('reîncărcare offline',false,String(e).slice(0,120))}await ctx.setOffline(false)}}catch(e){chk('PWA',false,String(e),true)}
     await pg.goto(base);await pg.waitForTimeout(1000);

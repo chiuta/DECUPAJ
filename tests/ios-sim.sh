@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 mkdir -p results
 # https cu certificat autosemnat: Safari/WebKit aplică `upgrade-insecure-requests` din CSP-ul aplicației și pe localhost (bug WebKit 250776),
 # deci pe http://localhost:8765 încărcările și reîncărcarea iframe-ului sunt rescrise la https și cad (raportul nu mai ajunge niciodată)
-node serve.js 8765 --https --cert results/ios-test-cert.pem & SRV=$!
+node serve.js 8765 --https --cert results/ios-test-ca.pem & SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
 sleep 2
 read -r UDID NAME RT < <(python3 - <<'PY'
@@ -24,8 +24,8 @@ echo "Simulator: $NAME iOS $RT ($UDID)"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 sleep 5
-# certificatul de test (public, valabil 2 zile) devine rădăcină de încredere doar în acest simulator
-xcrun simctl keychain "$UDID" add-root-cert results/ios-test-cert.pem || echo "AVERTISMENT: certificatul de test nu a putut fi adăugat în simulator"
+# autoritatea de test (certificat public, valabil 2 zile) devine rădăcină de încredere doar în acest simulator
+xcrun simctl keychain "$UDID" add-root-cert results/ios-test-ca.pem || echo "AVERTISMENT: autoritatea de test nu a putut fi adăugată în simulator"
 LABEL="ios-${RT}"
 xcrun simctl openurl "$UDID" "https://localhost:8765/__runner.html?name=${LABEL}&skipocr=1"
 node wait-report.js "$LABEL" 1200

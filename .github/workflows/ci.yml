@@ -47,8 +47,9 @@ jobs:
           - { os: ubuntu-26.04, project: msedge, install: msedge, experimental: false }
           - { os: ubuntu-26.04, project: pixel, install: chromium, experimental: false }
           - { os: ubuntu-26.04, project: galaxy, install: chromium, experimental: false }
-          # WebKit (webkit, iphone, ipad, pe toate sistemele): serverul de test servește prin HTTPS (tests/projects.js, https:true), pentru că CSP-ul
-          # aplicației are `upgrade-insecure-requests`, iar WebKit îl aplică și pe http://127.0.0.1 (bug WebKit 250776): sw.js și fetch() ajungeau la https și cădeau
+          # WebKit (webkit, iphone, ipad, pe toate sistemele): serverul de test servește prin HTTPS (tests/projects.js, https:true), pentru că CSP-ul aplicației
+          # are `upgrade-insecure-requests`, iar WebKit îl aplică și pe http://127.0.0.1 (bug WebKit 250776): sw.js și fetch() ajungeau la https și cădeau.
+          # Autoritatea de test (tests/tls.js) se instalează ca rădăcină de încredere pe runner (pașii „Autoritate de test…”), ca service worker-ul să se activeze ca în producție.
           - { os: ubuntu-26.04, project: webkit, install: webkit, experimental: true }
           - { os: ubuntu-26.04, project: iphone, install: webkit, experimental: true }
           - { os: ubuntu-26.04, project: ipad, install: webkit, experimental: true }
@@ -58,9 +59,9 @@ jobs:
           - { os: macos-latest, project: ipad, install: webkit, experimental: false }
           # Windows: Edge real
           - { os: windows-latest, project: msedge, install: msedge, experimental: false }
-          # Windows Server (windows-latest): Firefox decodează H.264 doar prin Media Foundation, care nu e instalat implicit pe Windows Server; exportul MP4 din
-          # scenariu cădea la „browserul nu poate decoda cadrele video”. Pasul „Media Foundation” de mai jos încearcă să-l instaleze; dacă imaginea nu permite,
-          # `soft` face din cele trei verificări legate de decodare avertismente (⚠️) pe acest job, iar restul scenariului, axe, CSP și erorile JS rămân obligatorii.
+          # Windows Server (windows-latest): Firefox-ul din Playwright nu poate decoda H.264 (exportul MP4 din scenariu cade la „browserul nu poate decoda cadrele video”),
+          # nici după `Install-WindowsFeature Server-Media-Foundation` (încercat 19.12.2026: Success, RestartNeeded: No, același eșec). Același export rulează obligatoriu cu
+          # Firefox pe Linux; aici `soft` face din cele trei verificări legate de decodare avertismente (⚠️), iar restul scenariului, axe, CSP și erorile JS rămân obligatorii.
           - { os: windows-latest, project: firefox, install: firefox, experimental: false, soft: "export|blob de export|coadă" }
     defaults:
       run:
@@ -76,12 +77,24 @@ jobs:
       - name: Reîncercări apt de rețea (Linux)
         if: runner.os == 'Linux'
         run: printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99-retea >/dev/null
-      - name: Media Foundation (decodor H.264 pentru Firefox pe Windows Server)
-        if: runner.os == 'Windows' && matrix.project == 'firefox'
-        shell: powershell
-        continue-on-error: true # dacă imaginea nu permite instalarea, rămâne `soft` din matrice
-        run: Install-WindowsFeature -Name Server-Media-Foundation -ErrorAction Stop | Format-List Success, RestartNeeded, ExitCode
       - run: npx playwright install --with-deps ${{ matrix.install }}
+      - name: Autoritate de test de încredere pentru WebKit (Linux)
+        if: matrix.install == 'webkit' && runner.os == 'Linux'
+        continue-on-error: true # fără ea, testele rămân pe certificat ignorat (service worker-ul se activează intermitent)
+        run: |
+          node tls.js "$RUNNER_TEMP/decupaj-cert"
+          sudo cp "$RUNNER_TEMP/decupaj-cert/ca.pem" /usr/local/share/ca-certificates/decupaj-test-ca.crt
+          sudo update-ca-certificates
+          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt "$RUNNER_TEMP/decupaj-cert/server.pem"
+          echo "DECUPAJ_CERT_DIR=$RUNNER_TEMP/decupaj-cert" >> "$GITHUB_ENV"
+      - name: Autoritate de test de încredere pentru WebKit (macOS)
+        if: matrix.install == 'webkit' && runner.os == 'macOS'
+        continue-on-error: true # fără ea, testele rămân pe certificat ignorat (service worker-ul se activează intermitent)
+        run: |
+          node tls.js "$RUNNER_TEMP/decupaj-cert"
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$RUNNER_TEMP/decupaj-cert/ca.pem"
+          security verify-cert -c "$RUNNER_TEMP/decupaj-cert/server.pem" -p ssl -s 127.0.0.1
+          echo "DECUPAJ_CERT_DIR=$RUNNER_TEMP/decupaj-cert" >> "$GITHUB_ENV"
       - run: node prepare.js
       - run: node run-playwright.js ${{ matrix.project }}
         env:
@@ -131,6 +144,23 @@ jobs:
         if: runner.os == 'Linux'
         run: printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99-retea >/dev/null
       - run: npx playwright install --with-deps ${{ matrix.install }}
+      - name: Autoritate de test de încredere pentru WebKit (Linux)
+        if: matrix.install == 'webkit' && runner.os == 'Linux'
+        continue-on-error: true # fără ea, testele rămân pe certificat ignorat (service worker-ul se activează intermitent)
+        run: |
+          node tls.js "$RUNNER_TEMP/decupaj-cert"
+          sudo cp "$RUNNER_TEMP/decupaj-cert/ca.pem" /usr/local/share/ca-certificates/decupaj-test-ca.crt
+          sudo update-ca-certificates
+          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt "$RUNNER_TEMP/decupaj-cert/server.pem"
+          echo "DECUPAJ_CERT_DIR=$RUNNER_TEMP/decupaj-cert" >> "$GITHUB_ENV"
+      - name: Autoritate de test de încredere pentru WebKit (macOS)
+        if: matrix.install == 'webkit' && runner.os == 'macOS'
+        continue-on-error: true # fără ea, testele rămân pe certificat ignorat (service worker-ul se activează intermitent)
+        run: |
+          node tls.js "$RUNNER_TEMP/decupaj-cert"
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$RUNNER_TEMP/decupaj-cert/ca.pem"
+          security verify-cert -c "$RUNNER_TEMP/decupaj-cert/server.pem" -p ssl -s 127.0.0.1
+          echo "DECUPAJ_CERT_DIR=$RUNNER_TEMP/decupaj-cert" >> "$GITHUB_ENV"
       - run: node prepare.js
       - name: Teste suplimentare (pas limitat la 10 min; durează de obicei 1–2 min)
         timeout-minutes: 10
