@@ -5,7 +5,9 @@ const {start,scenSource}=require('./serve');
 const APP=JSON.parse(fs.readFileSync(path.join(__dirname,'app.json'),'utf8'));
 const scen=scenSource();
 const name=process.argv[2]||'chromium';
-const {P}=require('./projects');
+// SOFT_FAIL=<regex>: verificările de scenariu cu nume potrivit devin avertismente (⚠️), nu eșecuri. Doar pentru un mediu care nu poate face acele lucruri (ex. motor fără decodor H.264), declarat explicit în workflow, per job
+const SOFT=process.env.SOFT_FAIL?new RegExp(process.env.SOFT_FAIL,'i'):null;
+const {P,useHttps}=require('./projects');
 const cfg=P[name];if(!cfg){console.error('proiect necunoscut:',name,'— alege dintre',Object.keys(P).join(', '));process.exit(2)}
 const outDir=path.join(__dirname,'results');fs.mkdirSync(outDir,{recursive:true});
 async function runScen(pg,phase){
@@ -16,8 +18,8 @@ async function runScen(pg,phase){
     return window.__res||{probe:{},R:[{n:'TIMEOUT scenariu',ok:false,d:'420s'}],errs:[]}});
 }
 (async()=>{
-  const srv=await start(0),base='http://127.0.0.1:'+srv.address().port+'/';
-  const br=await cfg.b.launch(cfg.opt);const ctx=await br.newContext({...cfg.ctx,acceptDownloads:true});const pg=await ctx.newPage();
+  const https=useHttps(cfg),srv=await start(0,{https}),base=srv.base;
+  const br=await cfg.b.launch(cfg.opt);const ctx=await br.newContext({...cfg.ctx,acceptDownloads:true,ignoreHTTPSErrors:https});const pg=await ctx.newPage();
   const pageErrs=[];pg.on('pageerror',e=>pageErrs.push(String(e).slice(0,300)));pg.on('dialog',d=>d.dismiss().catch(()=>{}));
   const res={project:name,app:APP.app,ua:await br.version(),checks:[]};
   const chk=(n,ok,d,soft)=>res.checks.push({n,ok:!!ok,soft:!!soft,d:d===undefined?undefined:String(typeof d==='string'?d:JSON.stringify(d)).slice(0,300)});
@@ -44,7 +46,7 @@ async function runScen(pg,phase){
     if(APP.app==='lec'){const a=await runScen(pg,'A');await pg.goto(base);await pg.waitForTimeout(1500);const b=await runScen(pg,'B');out={probe:a.probe,R:[...a.R,...b.R],errs:[...(a.errs||[]),...(b.errs||[])]}}
     else out=await runScen(pg,undefined);
     delete out.exportB64;res.probe=out.probe;
-    for(const r of out.R)chk('scenariu: '+r.n,r.ok,r.d);
+    for(const r of out.R)chk('scenariu: '+r.n,r.ok,r.d,SOFT&&SOFT.test(r.n));
     const allErrs=[...pageErrs,...(out.errs||[])].filter(e=>!/^CSP:/.test(e)),netErrs=allErrs.filter(e=>/importScripts|cdn\.jsdelivr|Failed to fetch dynamically|NetworkError|Load failed/i.test(e)),jsErrs=allErrs.filter(e=>!netErrs.includes(e));
     const csp=await pg.evaluate(()=>(window.__errs||[]).filter(x=>/^CSP:/.test(x)));chk('fără încălcări CSP',csp.length===0,csp);
     chk('fără erori JS în pagină',jsErrs.length===0,jsErrs);
@@ -54,7 +56,7 @@ async function runScen(pg,phase){
   await br.close();srv.close();
   const hard=res.checks.filter(c=>!c.ok&&!c.soft),soft=res.checks.filter(c=>!c.ok&&c.soft);
   fs.writeFileSync(path.join(outDir,`${name}-${APP.app}.json`),JSON.stringify(res,null,1));
-  const lines=[`### ${APP.name} · ${name} · ${res.ua}`,'','| Verificare | Rezultat |','|---|---|',...res.checks.map(c=>`| ${c.n.replace(/\|/g,'/')} | ${c.ok?'✅':(c.soft?'⚠️':'❌')}${c.ok||!c.d?'':' '+String(c.d).replace(/[|\n]/g,' ').slice(0,140)} |`),'',`**${res.checks.length-hard.length-soft.length}/${res.checks.length} reușite · ${hard.length} eșuate · ${soft.length} avertismente**`,''];
+  const lines=[`### ${APP.name} · ${name} · ${res.ua}`,'','| Verificare | Rezultat |','|---|---|',...res.checks.map(c=>`| ${c.n.replace(/\|/g,'/')} | ${c.ok?'✅':(c.soft?'⚠️':'❌')}${c.ok||!c.d?'':' '+String(c.d).replace(/[|\n]/g,' ').slice(0,140)} |`),'',`**${res.checks.length-hard.length-soft.length}/${res.checks.length} reușite · ${hard.length} eșuate · ${soft.length} avertismente**`,...(SOFT?[`Avertisment declarat pentru acest mediu (SOFT_FAIL=\`${process.env.SOFT_FAIL}\`): verificările potrivite nu opresc jobul.`]:[]),''];
   console.log(lines.join('\n'));
   if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,lines.join('\n')+'\n');
   process.exit(hard.length?1:0);

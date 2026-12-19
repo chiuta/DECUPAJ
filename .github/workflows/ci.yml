@@ -47,6 +47,8 @@ jobs:
           - { os: ubuntu-26.04, project: msedge, install: msedge, experimental: false }
           - { os: ubuntu-26.04, project: pixel, install: chromium, experimental: false }
           - { os: ubuntu-26.04, project: galaxy, install: chromium, experimental: false }
+          # WebKit (webkit, iphone, ipad, pe toate sistemele): serverul de test servește prin HTTPS (tests/projects.js, https:true), pentru că CSP-ul
+          # aplicației are `upgrade-insecure-requests`, iar WebKit îl aplică și pe http://127.0.0.1 (bug WebKit 250776): sw.js și fetch() ajungeau la https și cădeau
           - { os: ubuntu-26.04, project: webkit, install: webkit, experimental: true }
           - { os: ubuntu-26.04, project: iphone, install: webkit, experimental: true }
           - { os: ubuntu-26.04, project: ipad, install: webkit, experimental: true }
@@ -56,7 +58,10 @@ jobs:
           - { os: macos-latest, project: ipad, install: webkit, experimental: false }
           # Windows: Edge real
           - { os: windows-latest, project: msedge, install: msedge, experimental: false }
-          - { os: windows-latest, project: firefox, install: firefox, experimental: true } # build Playwright fără decodor H.264
+          # Windows Server (windows-latest): Firefox decodează H.264 doar prin Media Foundation, care nu e instalat implicit pe Windows Server; exportul MP4 din
+          # scenariu cădea la „browserul nu poate decoda cadrele video”. Pasul „Media Foundation” de mai jos încearcă să-l instaleze; dacă imaginea nu permite,
+          # `soft` face din cele trei verificări legate de decodare avertismente (⚠️) pe acest job, iar restul scenariului, axe, CSP și erorile JS rămân obligatorii.
+          - { os: windows-latest, project: firefox, install: firefox, experimental: false, soft: "export|blob de export|coadă" }
     defaults:
       run:
         working-directory: tests
@@ -71,9 +76,16 @@ jobs:
       - name: Reîncercări apt de rețea (Linux)
         if: runner.os == 'Linux'
         run: printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99-retea >/dev/null
+      - name: Media Foundation (decodor H.264 pentru Firefox pe Windows Server)
+        if: runner.os == 'Windows' && matrix.project == 'firefox'
+        shell: powershell
+        continue-on-error: true # dacă imaginea nu permite instalarea, rămâne `soft` din matrice
+        run: Install-WindowsFeature -Name Server-Media-Foundation -ErrorAction Stop | Format-List Success, RestartNeeded, ExitCode
       - run: npx playwright install --with-deps ${{ matrix.install }}
       - run: node prepare.js
       - run: node run-playwright.js ${{ matrix.project }}
+        env:
+          SOFT_FAIL: ${{ matrix.soft }}
       - name: Rezultate
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

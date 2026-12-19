@@ -1,5 +1,8 @@
-/* Server static de test: aplicația la /, fixturi la /assets, biblioteci la /vendor, rezultate la POST /__report */
-const http=require('http'),fs=require('fs'),path=require('path');
+/* Server static de test: aplicația la /, fixturi la /assets, biblioteci la /vendor, rezultate la POST /__report.
+   HTTP implicit; cu {https:true} (sau `node serve.js <port> --https`) servește prin TLS cu un certificat autosemnat generat la rulare (tls.js).
+   De ce: CSP-ul aplicației are `upgrade-insecure-requests`, iar WebKit/Safari îl aplică și pentru http://127.0.0.1 (bug WebKit 250776; Chrome și Firefox exceptează loopback):
+   pe origine http, sw.js, fetch() și reîncărcarea iframe-ului sunt rescrise la https://127.0.0.1:<port> și cad cu «Load failed». Pe origine https rescrierea nu mai are efect, iar CSP-ul rămâne cel real. */
+const http=require('http'),https=require('https'),fs=require('fs'),path=require('path');
 const T=__dirname,ROOT=path.resolve(T,'..');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm','.gz':'application/octet-stream','.mp4':'video/mp4','.m4a':'audio/mp4','.pdf':'application/pdf','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.epub':'application/epub+zip','.css':'text/css','.svg':'image/svg+xml','.txt':'text/plain'};
 const ALLOW=new Set(['index.html','sw.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','CNAME','README.md']);
@@ -17,8 +20,9 @@ function resolve(u){
   if(u.startsWith('/assets/'))return path.join(T,u);
   if(u.startsWith('/vendor/'))return path.join(T,'.vendor',u.slice(8));
   const n=u.slice(1);return ALLOW.has(n)?path.join(ROOT,n):null}
-function start(port){
-  const srv=http.createServer((req,res)=>{
+function start(port,opts){
+  const secure=!!(opts&&opts.https);
+  const handle=(req,res)=>{
     const url=new URL(req.url,'http://x');
     if(req.method==='POST'&&url.pathname==='/__report'){
       const name=(url.searchParams.get('name')||'device').replace(/[^\w.-]/g,'_');let body=[];
@@ -30,7 +34,12 @@ function start(port){
     const st=fs.statSync(f),h={'Content-Type':MIME[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store','Accept-Ranges':'bytes'};
     const rg=req.headers.range&&/bytes=(\d*)-(\d*)/.exec(req.headers.range);
     if(rg){const a=rg[1]?+rg[1]:0,b=rg[2]?Math.min(+rg[2],st.size-1):st.size-1;res.writeHead(206,{...h,'Content-Range':`bytes ${a}-${b}/${st.size}`,'Content-Length':b-a+1});fs.createReadStream(f,{start:a,end:b}).pipe(res);return}
-    res.writeHead(200,{...h,'Content-Length':st.size});fs.createReadStream(f).pipe(res)});
-  return new Promise(ok=>srv.listen(port,'0.0.0.0',()=>ok(srv)))}
+    res.writeHead(200,{...h,'Content-Length':st.size});fs.createReadStream(f).pipe(res)};
+  const pair=secure?require('./tls').selfSigned():null;
+  const srv=secure?https.createServer(pair,handle):http.createServer(handle);
+  if(secure)srv.certPem=pair.cert;
+  return new Promise(ok=>srv.listen(port,'0.0.0.0',()=>{srv.base=(secure?'https':'http')+'://127.0.0.1:'+srv.address().port+'/';ok(srv)}))}
 module.exports={start,scenSource};
-if(require.main===module){start(+process.argv[2]||8765).then(s=>console.log('server la http://localhost:'+s.address().port+'/'))}
+/* CLI: node serve.js [port] [--https [--cert fișier.pem]]  (--cert scrie certificatul public, ca să fie adăugat ca rădăcină de încredere, ex. în simulatorul iOS: ios-sim.sh) */
+if(require.main===module){const a=process.argv.slice(2),secure=a.includes('--https'),ci=a.indexOf('--cert'),port=+a.find(x=>/^\d+$/.test(x))||8765;
+  start(port,{https:secure}).then(s=>{if(secure&&ci>=0&&a[ci+1])fs.writeFileSync(a[ci+1],s.certPem);console.log('server la '+(secure?'https':'http')+'://localhost:'+s.address().port+'/')})}
