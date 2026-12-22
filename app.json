@@ -94,8 +94,8 @@
     "decupaj.lang",
     "lang"
   ],
-  "sizeBytes": 708681,
-  "sha256": "ef6a573c833911226cf1f1680e8daa373b9b24ad25149a2f6487822fec86c94d",
+  "sizeBytes": 708674,
+  "sha256": "ea6b53c7d31f5f0041be377a7012174c2c76b26681cb3931e753419287cc1cd0",
   "csp": {
     "present": true,
     "directives": {
