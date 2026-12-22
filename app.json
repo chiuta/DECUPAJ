@@ -94,15 +94,15 @@
     "decupaj.lang",
     "lang"
   ],
-  "sizeBytes": 706243,
-  "sha256": "6d127bd44237a71101a35762cb6cd14c0bb8fdcdb8e263e0c4f302d57c5d64e1",
+  "sizeBytes": 708681,
+  "sha256": "ef6a573c833911226cf1f1680e8daa373b9b24ad25149a2f6487822fec86c94d",
   "csp": {
     "present": true,
     "directives": {
       "object-src": "'none'",
       "base-uri": "'none'",
       "form-action": "'none'",
-      "script-src": "blob: 'wasm-unsafe-eval' sha256×5",
+      "script-src": "blob: 'wasm-unsafe-eval' sha256×6",
       "connect-src": "'self' blob: data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cas-bridge.xethub.hf.co https://tessdata.projectnaptha.com",
       "frame-src": "https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com",
       "img-src": "'self' data: blob:",
