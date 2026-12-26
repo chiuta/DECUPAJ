@@ -2,8 +2,8 @@
   "schema": 1,
   "slug": "decupaj",
   "name": "DECUPAJ — reels din podcast",
-  "version": "15.1.5",
-  "updated": "2026-12-13",
+  "version": "15.2.0",
+  "updated": "2026-12-26",
   "description": "DECUPAJ: reels verticale din podcast, cu subtitrări și transcriere locală. Offline, fără cont, fără încărcare pe server: totul rămâne în browser.",
   "egress": [
     {
@@ -94,8 +94,8 @@
     "decupaj.lang",
     "lang"
   ],
-  "sizeBytes": 708674,
-  "sha256": "ea6b53c7d31f5f0041be377a7012174c2c76b26681cb3931e753419287cc1cd0",
+  "sizeBytes": 711240,
+  "sha256": "581e55832720043e603d8c66122a69f908421e577fac5167151de4e2bc779709",
   "csp": {
     "present": true,
     "directives": {

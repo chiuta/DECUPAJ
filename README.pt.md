@@ -6,7 +6,7 @@ Reels verticais a partir de um podcast (áudio ou vídeo), diretamente no navega
 
 **[Abrir a aplicação →](https://decupaj.chiuta.ro/)**
 
-_Versão: 15.1.5 · Última atualização: 2026-12-13_
+_Versão: 15.2.0 · Última atualização: 2026-12-26_
 
 ## Funcionalidades
 

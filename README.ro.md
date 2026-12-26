@@ -8,7 +8,7 @@ Reels verticale din podcast (audio sau video), direct în browser. Un singur fi�
 
 **Aplicația live:** https://decupaj.chiuta.ro/
 
-_Versiune: 15.1.5 · Ultima actualizare: 2026-12-13_
+_Versiune: 15.2.0 · Ultima actualizare: 2026-12-26_
 
 ## Ce face
 

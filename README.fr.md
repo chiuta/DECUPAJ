@@ -6,7 +6,7 @@ Des reels verticaux à partir d’un podcast (audio ou vidéo), directement dans
 
 **[Ouvrir l’application →](https://decupaj.chiuta.ro/)**
 
-_Version : 15.1.5 · Dernière mise à jour : 2026-12-13_
+_Version : 15.2.0 · Dernière mise à jour : 2026-12-26_
 
 ## Fonctionnalités
 

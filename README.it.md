@@ -6,7 +6,7 @@ Reel verticali da un podcast (audio o video), direttamente nel browser. Un solo 
 
 **[Apri l’app →](https://decupaj.chiuta.ro/)**
 
-_Versione: 15.1.5 · Ultimo aggiornamento: 2026-12-13_
+_Versione: 15.2.0 · Ultimo aggiornamento: 2026-12-26_
 
 ## Funzioni
 

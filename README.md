@@ -6,7 +6,7 @@ Vertical reels from a podcast (audio or video), right in the browser. One HTML f
 
 **[Open the app →](https://decupaj.chiuta.ro/)**
 
-_Version: 15.1.5 · Last updated: 2026-12-13_
+_Version: 15.2.0 · Last updated: 2026-12-26_
 
 ## Features
 
