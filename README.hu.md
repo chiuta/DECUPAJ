@@ -6,7 +6,7 @@ Függőleges reelek podcastból (hang vagy videó), közvetlenül a böngészőb
 
 **[Az alkalmazás megnyitása →](https://decupaj.chiuta.ro/)**
 
-_Verzió: 15.2.0 · Utolsó frissítés: 2026-12-26_
+_Verzió: 15.2.1 · Utolsó frissítés: 2026-12-27_
 
 ## Funkciók
 
