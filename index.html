@@ -5013,7 +5013,7 @@ html.fff-no-flexgap .fff-share>*+*,html.fff-no-flexgap .fff-share-list>*+*{margi
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src blob: 'wasm-unsafe-eval' 'sha256-RB0/yUMidIgW8D0CgMVzwQ9hppG/jN+UN/9BaLGlHIY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-J0Mwx/zCuTuD57IN7TT+9YBljU02xEnVKcx1f0MGCqs=' 'sha256-l3DbQte0zIxbwTBeVGwBxnkEseYt2H6Sfix4JyE57Es=' 'sha256-Xk5bMnykQeQk4MljRpaIu+qCc9woaeqtF0RZZz/CXcc=' 'sha256-oYISwcu9ke0o6TuUMNjPJxQw8w6LC6/kQwqsZ5NKdh0='; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cas-bridge.xethub.hf.co https://tessdata.projectnaptha.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com; img-src 'self' data: blob:; media-src 'self' blob: data:; worker-src 'self' blob: data:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src blob: 'wasm-unsafe-eval' 'sha256-RB0/yUMidIgW8D0CgMVzwQ9hppG/jN+UN/9BaLGlHIY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-J0Mwx/zCuTuD57IN7TT+9YBljU02xEnVKcx1f0MGCqs=' 'sha256-l3DbQte0zIxbwTBeVGwBxnkEseYt2H6Sfix4JyE57Es=' 'sha256-AwsiPYZQ7Wl15d8iYS1N6RDKxF4tlZqa1o7uqTXmUeo=' 'sha256-oYISwcu9ke0o6TuUMNjPJxQw8w6LC6/kQwqsZ5NKdh0='; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cas-bridge.xethub.hf.co https://tessdata.projectnaptha.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com; img-src 'self' data: blob:; media-src 'self' blob: data:; worker-src 'self' blob: data:; upgrade-insecure-requests">
 <title>DECUPAJ — reels din podcast</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="description" content="DECUPAJ: reels verticale din podcast, cu subtitrări și transcriere locală. Offline, fără cont, fără încărcare pe server: totul rămâne în browser.">
@@ -5318,7 +5318,12 @@ function layoutWords(c,words,mw){const sp=c.measureText(' ').width;const lines=[
 /* ---------- salvare automată proiect ---------- */
 const FIELDS=['title','sub','c1','c2','c3','fmt','wstyle','caps','vlay','vx','vz','cstyle','cpos','csize','logopos','logosz','endtxt'],CHECKS=['normvol','fade','hpf','endon','usegpu'];
 const P={k:'decupaj.proj',load(){try{return JSON.parse(localStorage.getItem(P.k)||'null')||{}}catch(e){return {}}},
- save(){try{const o={fileName:curName,sel,wt:WT,queue:QUEUE};FIELDS.forEach(f=>o[f]=$(f).value);CHECKS.forEach(f=>o['c_'+f]=$(f).checked);localStorage.setItem(P.k,JSON.stringify(o))}catch(e){}}};
+ save(){try{const old=P.load(),projects=old.projects&&typeof old.projects==='object'?old.projects:{};
+  if(old.fileName&&!old.size)projects[old.fileName+'|']={sel:old.sel,queue:old.queue};
+  // fără fișier încărcat (!dur) păstrăm ce era salvat; altfel coada și selecția se țin pe fișier (cel mult 10)
+  const o=dur&&curFile?{fileName:curName,size:curFile.size,sel,wt:WT,queue:QUEUE,projects}:{fileName:old.fileName,size:old.size,sel:old.sel,wt:WT,queue:old.queue,projects};
+  if(dur&&curFile){const k=curName+'|'+curFile.size;delete projects[curName+'|'];delete projects[k];projects[k]={sel,queue:QUEUE};Object.keys(projects).slice(0,-10).forEach(x=>delete projects[x])}
+  FIELDS.forEach(f=>o[f]=$(f).value);CHECKS.forEach(f=>o['c_'+f]=$(f).checked);localStorage.setItem(P.k,JSON.stringify(o))}catch(e){}}};
 let saveT=null;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(P.save,400)};
 const saved=P.load();FIELDS.forEach(f=>{if(typeof saved[f]==='string'){const el=$(f);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===saved[f]))el.value=saved[f]}});
 if(saved.wt&&typeof saved.wt==='object')WT=saved.wt;
@@ -5331,12 +5336,12 @@ $('fmt').onchange=size;addEventListener('resize',size);addEventListener('orienta
 function initAudio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();src=AC.createMediaElementSource(v);an=AC.createAnalyser();an.fftSize=256;dest=AC.createMediaStreamDestination();src.connect(an);hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=10;fg=AC.createGain();an.connect(hp);hp.connect(fg);fg.connect(dest);an.connect(AC.destination)}
 function normSel(){for(let i=0;i<2;i++)if(!isFinite(sel[i]))sel[i]=i?dur:0;sel[0]=Math.max(0,Math.min(sel[0],dur));sel[1]=Math.max(0,Math.min(sel[1],dur));if(sel[0]>sel[1])sel=[sel[1],sel[0]];$('t0').value=fmt(sel[0]);$('t1').value=fmt(sel[1])}
 function syncSel(){normSel();drawWf();saveSoon()}
-async function loadFile(f){if(!f||exporting)return;if(asrBusy){msg('Așteaptă să se termine transcrierea înainte să schimbi fișierul.',true);return}const my=++loadTok;v.pause();previewEnd=null;peaks=null;ENV=null;EPI=null;dur=0;drawWf();curName=f.name;curFile=f;
+async function loadFile(f){if(!f||exporting)return;if(asrBusy){msg('Așteaptă să se termine transcrierea înainte să schimbi fișierul.',true);return}const my=++loadTok;if(dur){clearTimeout(saveT);P.save()}v.pause();previewEnd=null;peaks=null;ENV=null;EPI=null;dur=0;drawWf();curName=f.name;curFile=f;
  if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(f);v.src=objUrl;$('info').textContent=f.name+' — se citește…';msg('');
  const ok=await new Promise(r=>{v.onloadedmetadata=()=>r(true);v.onerror=()=>r(false)});v.onloadedmetadata=v.onerror=null;if(my!==loadTok)return;
  if(!ok||!isFinite(v.duration)||v.duration<=0){$('info').textContent='Fișier nesuportat sau fără durată cunoscută.';msg('Browserul nu poate citi acest fișier (sau nu are durată, ca unele înregistrări webm). Încearcă mp3/m4a/mp4.',true);return}
  dur=v.duration;sel=[0,Math.min(30,dur)];
- const sv=P.load();QUEUE=sv.fileName===f.name?qSan(sv.queue,dur):[];renderQueue();if(sv.fileName===f.name&&Array.isArray(sv.sel)&&sv.sel.every(x=>typeof x==='number'&&isFinite(x))&&sv.sel[1]>sv.sel[0]){sel=[...sv.sel];msg('Selecția salvată pentru acest fișier a fost restaurată.')}
+ const all=P.load(),pj=all.projects||{},sv=pj[f.name+'|'+f.size]||(all.fileName===f.name&&(!all.size||all.size===f.size)?all:pj[f.name+'|']||{});QUEUE=qSan(sv.queue,dur);renderQueue();if(Array.isArray(sv.sel)&&sv.sel.every(x=>typeof x==='number'&&isFinite(x))&&sv.sel[1]>sv.sel[0]){sel=[...sv.sel];msg('Selecția salvată pentru acest fișier a fost restaurată.')}
  {const ls=linkSel();if(ls&&ls[1]>ls[0]&&ls[1]<=dur+0.5){sel=ls;msg('Selecția aleasă în player a fost aplicată fragmentului.')}}
  syncSel();$('info').textContent=f.name+' — durată '+fmt(dur);
  HV=v.videoWidth>0;$('vidopt').hidden=!HV;MI=null;RI=null;MI=await probeMp4(f);if(my!==loadTok)return;if(!MI){RI=await probeRaw(f,p=>{if(my===loadTok)$('info').textContent=f.name+' — se indexează audio… '+Math.round(p*100)+'%'});if(my!==loadTok)return}
